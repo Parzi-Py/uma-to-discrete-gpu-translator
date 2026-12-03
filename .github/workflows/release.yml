@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release binaries
+        working-directory: rust
+        run: cargo build --release
+
+      - name: Run correctness tests
+        working-directory: rust
+        run: cargo test --release --test correctness
+
+      - name: Package Windows x64 release archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/include | Out-Null
+          Copy-Item rust/target/release/uma_translator.dll dist/
+          Copy-Item rust/target/release/uma_translator.dll.lib dist/
+          Copy-Item rust/include/uma_translator.h dist/include/
+          Copy-Item README.md, README.es.md, LICENSE dist/
+          Compress-Archive -Path dist/* -DestinationPath uma-translator-${{ github.ref_name }}-win64.zip -Force
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: uma-translator-${{ github.ref_name }}-win64.zip
