@@ -1,0 +1,31 @@
+[package]
+name = "uma-translator"
+version = "0.1.0"
+edition = "2021"
+description = "Universal UMA -> discrete (RAM + VRAM) memory translator. v0.1 implements the QA 2-route architecture."
+license = "MIT"
+
+# Zero external dependencies on purpose: every Win32 call is declared by hand in src/sys.rs.
+[dependencies]
+
+[lib]
+name = "uma_translator"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "uma_bench"
+path = "src/bin/uma_bench.rs"
+
+[[bin]]
+name = "uma_profiler"
+path = "src/bin/uma_profiler.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"      # never unwind through a Vectored Exception Handler
+debug = 1            # keep symbols for PIX / WPA / Nsight profiling
+
+[profile.dev]
+panic = "abort"

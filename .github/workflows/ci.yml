@@ -1,0 +1,24 @@
+name: CI (Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release
+        working-directory: rust
+        run: cargo build --release
+
+      - name: Run correctness tests
+        working-directory: rust
+        run: cargo test --release --test correctness

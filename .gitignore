@@ -1,0 +1,26 @@
+# Rust build & artifacts
+rust/target/
+target/
+**/*.rs.bk
+Cargo.lock
+
+# Local C# / C++ build & output artifacts
+build/
+results/
+*.exe
+*.dll
+*.lib
+*.pdb
+*.exp
+*.obj
+
+# External Microsoft DirectX-Graphics-Samples clone
+demos/
+
+# IDE / OS files
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
